@@ -1,6 +1,8 @@
 package cl.municipalidad.inventario.controller;
 
 import cl.municipalidad.inventario.entity.ItemInventario;
+import cl.municipalidad.inventario.dto.request.EditarArticulo;
+import jakarta.validation.Valid;
 import cl.municipalidad.inventario.dto.request.SolicitudArriendoDTO;
 import cl.municipalidad.inventario.dto.response.ResultadoArriendoDTO;
 import cl.municipalidad.inventario.service.ItemInventarioService;
@@ -27,6 +29,31 @@ public class ItemInventarioController {
     @GetMapping("/catalogo")
     public List<ArticuloCatalogo> listarCatalogo() {
         return service.listarCatalogo();
+    }
+
+    @GetMapping("/catalogo/administracion")
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<ArticuloCatalogo> listarAdministracion() {
+        return service.listarAdministracion();
+    }
+
+    @PostMapping("/catalogo/articulos")
+    @PreAuthorize("hasRole('ADMIN')")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ArticuloCatalogo crearArticulo(@Valid @RequestBody EditarArticulo datos) {
+        return service.editarCatalogo(null, datos);
+    }
+
+    @PutMapping("/catalogo/articulos/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ArticuloCatalogo editarArticulo(@PathVariable Long id, @Valid @RequestBody EditarArticulo datos) {
+        return service.editarCatalogo(id, datos);
+    }
+
+    @PutMapping("/catalogo/articulos/{id}/estado")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ArticuloCatalogo cambiarPublicacion(@PathVariable Long id, @RequestParam boolean activo) {
+        return service.cambiarPublicacion(id, activo);
     }
 
     @Operation(summary = "Listar stock por recinto", description = "Obtiene todos los artículos disponibles asignados a una cancha específica.")

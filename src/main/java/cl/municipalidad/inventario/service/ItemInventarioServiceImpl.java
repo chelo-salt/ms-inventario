@@ -1,6 +1,9 @@
 package cl.municipalidad.inventario.service;
 
 import cl.municipalidad.inventario.entity.ItemInventario;
+import cl.municipalidad.inventario.dto.request.EditarArticulo;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import cl.municipalidad.inventario.dto.request.SolicitudArriendoDTO;
 import cl.municipalidad.inventario.dto.response.ResultadoArriendoDTO;
 import cl.municipalidad.inventario.dto.response.ArticuloCatalogo;
@@ -24,9 +27,50 @@ public class ItemInventarioServiceImpl implements ItemInventarioService {
     @Transactional(readOnly = true)
     public List<ArticuloCatalogo> listarCatalogo() {
         return repository.findAll().stream()
-                .map(item -> new ArticuloCatalogo(item.getIdItem(), item.getNombre(), item.getIdRecintoForaneo(),
-                        item.getStockDisponible(), item.getPrecioArriendo()))
-                .toList();
+                .filter(item -> !Boolean.FALSE.equals(item.getActivo()))
+                .map(ArticuloCatalogo::of).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ArticuloCatalogo> listarAdministracion() {
+        return repository.findAll().stream().map(ArticuloCatalogo::of).toList();
+    }
+
+    @Override
+    @Transactional
+    public ArticuloCatalogo editarCatalogo(Long id, EditarArticulo datos) {
+        var item = id == null ? new ItemInventario() : buscarArticulo(id);
+        int ocupados = id == null ? 0 : item.getStockTotal() - item.getStockDisponible();
+        if (datos.stock() < ocupados) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Hay unidades de inventario que ya están asignadas.");
+        }
+        if (!datos.imagen().matches("/img/[a-zA-Z0-9 ._-]+")
+                && !datos.imagen().matches("data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Imagen no válida.");
+        }
+        item.setNombre(datos.nombre().trim());
+        item.setCategoria(datos.categoria());
+        item.setDescripcion(datos.descripcion().trim());
+        item.setImagen(datos.imagen());
+        item.setIdRecintoForaneo(datos.idRecinto());
+        item.setStockTotal(datos.stock());
+        item.setStockDisponible(datos.stock() - ocupados);
+        item.setPrecioArriendo(datos.precio().doubleValue());
+        return ArticuloCatalogo.of(repository.save(item));
+    }
+
+    @Override
+    @Transactional
+    public ArticuloCatalogo cambiarPublicacion(Long id, boolean activo) {
+        var item = buscarArticulo(id);
+        item.setActivo(activo);
+        return ArticuloCatalogo.of(item);
+    }
+
+    private ItemInventario buscarArticulo(Long id) {
+        return repository.findByIdWithLock(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "El implemento no existe."));
     }
 
     @Override

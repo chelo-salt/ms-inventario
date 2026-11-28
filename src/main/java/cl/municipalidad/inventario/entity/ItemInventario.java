@@ -37,5 +37,22 @@ public class ItemInventario {
 
     @Column(name = "precio_arriendo", nullable = false)
     @Schema(description = "Tarifa base unitaria por el uso del accesorio", example = "5000.0")
-    private Double precioArriendo; 
+    private Double precioArriendo;
+
+    private String categoria;
+    @Column(length = 1000)
+    private String descripcion;
+    @Lob @Column(columnDefinition = "MEDIUMTEXT")
+    private String imagen;
+    private Boolean activo;
+
+    public ItemInventario(Long idItem, String nombre, Long idRecintoForaneo, Integer stockTotal,
+                          Integer stockDisponible, Double precioArriendo) {
+        this.idItem = idItem;
+        this.nombre = nombre;
+        this.idRecintoForaneo = idRecintoForaneo;
+        this.stockTotal = stockTotal;
+        this.stockDisponible = stockDisponible;
+        this.precioArriendo = precioArriendo;
+    }
 }

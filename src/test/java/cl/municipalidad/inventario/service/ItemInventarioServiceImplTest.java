@@ -58,6 +58,31 @@ class ItemInventarioServiceImplTest {
         solicitudChalecos.setCantidad(10);
     }
 
+    @Test
+    void publicaIndumentariaParaCarritosYLaOcultaAlArchivar() {
+        when(repository.save(any(ItemInventario.class))).thenAnswer(invocation -> {
+            ItemInventario item = invocation.getArgument(0);
+            item.setIdItem(23L);
+            return item;
+        });
+        var datos = new cl.municipalidad.inventario.dto.request.EditarArticulo(
+                "Conjunto deportivo", "Indumentaria", 4, 5000, "Conjunto para entrenamiento", "/img/PetosDeportivos.jpg", 10L);
+
+        var publicado = service.editarCatalogo(null, datos);
+        assertThat(publicado.id()).isEqualTo(23L);
+        assertThat(publicado.stockDisponible()).isEqualTo(4);
+        assertThat(publicado.categoria()).isEqualTo("Indumentaria");
+        verify(repository).save(itemCaptor.capture());
+        var item = itemCaptor.getValue();
+        when(repository.findByIdWithLock(23L)).thenReturn(Optional.of(item));
+        when(repository.findAll()).thenReturn(List.of(item));
+
+        assertThat(service.listarCatalogo()).containsExactly(publicado);
+        service.cambiarPublicacion(23L, false);
+        assertThat(service.listarCatalogo()).isEmpty();
+        assertThat(service.listarAdministracion()).extracting(articulo -> articulo.id()).containsExactly(23L);
+    }
+
     // TEST 1: Consulta básica por Recinto Foráneo
     @Test
     void listarPorRecinto_DebeRetornarListaDeItems() {
