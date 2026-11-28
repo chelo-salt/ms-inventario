@@ -32,7 +32,7 @@ public class ItemInventarioController {
     }
 
     @GetMapping("/catalogo/administracion")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'ENCARGADO')")
     public List<ArticuloCatalogo> listarAdministracion() {
         return service.listarAdministracion();
     }
