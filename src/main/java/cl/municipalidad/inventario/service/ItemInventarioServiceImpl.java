@@ -3,6 +3,7 @@ package cl.municipalidad.inventario.service;
 import cl.municipalidad.inventario.entity.ItemInventario;
 import cl.municipalidad.inventario.dto.request.SolicitudArriendoDTO;
 import cl.municipalidad.inventario.dto.response.ResultadoArriendoDTO;
+import cl.municipalidad.inventario.dto.response.ArticuloCatalogo;
 import cl.municipalidad.inventario.exception.StockInsuficienteException;
 import cl.municipalidad.inventario.repository.ItemInventarioRepository;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +19,15 @@ import java.util.List;
 public class ItemInventarioServiceImpl implements ItemInventarioService {
 
     private final ItemInventarioRepository repository;
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ArticuloCatalogo> listarCatalogo() {
+        return repository.findAll().stream()
+                .map(item -> new ArticuloCatalogo(item.getIdItem(), item.getNombre(), item.getIdRecintoForaneo(),
+                        item.getStockDisponible(), item.getPrecioArriendo()))
+                .toList();
+    }
 
     @Override
     public List<ItemInventario> listarPorRecinto(Long idRecinto) {

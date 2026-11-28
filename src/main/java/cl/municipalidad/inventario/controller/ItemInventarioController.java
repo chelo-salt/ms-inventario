@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import cl.municipalidad.inventario.dto.response.ArticuloCatalogo;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,6 +23,11 @@ import java.util.List;
 public class ItemInventarioController {
 
     private final ItemInventarioService service;
+
+    @GetMapping("/catalogo")
+    public List<ArticuloCatalogo> listarCatalogo() {
+        return service.listarCatalogo();
+    }
 
     @Operation(summary = "Listar stock por recinto", description = "Obtiene todos los artículos disponibles asignados a una cancha específica.")
     @GetMapping("/recinto/{idRecinto}")
